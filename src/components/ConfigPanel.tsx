@@ -54,7 +54,18 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               }`}
               style={{ fontFamily: '"Noto Serif SC", serif' }}
             >
-              宋体
+              思源宋体
+            </button>
+            <button
+              onClick={() => setFontFamily('"LXGW WenKai Screen", "LXGW WenKai", sans-serif')}
+              className={`flex-1 py-2 px-3 rounded-md border text-sm transition-colors ${
+                fontFamily.includes('LXGW')
+                  ? 'bg-blue-50 border-blue-500 text-blue-700 font-medium'
+                  : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+              }`}
+              style={{ fontFamily: '"LXGW WenKai Screen", "LXGW WenKai", sans-serif' }}
+            >
+              霞鹜文楷
             </button>
           </div>
         </div>

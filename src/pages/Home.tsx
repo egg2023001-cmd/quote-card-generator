@@ -7,7 +7,7 @@ import { ConfigPanel } from '../components/ConfigPanel';
 import { QuoteCard } from '../components/QuoteCard';
 import { markdownContentStyle, markdownComponentsStyle } from '../utils/styles';
 
-const MAX_CONTENT_HEIGHT = 1350; // Safety limit for content height
+const MAX_CONTENT_HEIGHT = 1320; // Increased to improve page utilization
 
 const Home: React.FC = () => {
   // State for card configuration
@@ -23,8 +23,20 @@ const Home: React.FC = () => {
 
 1. 每日固定思考时间
 
-设定每日30-60分钟的纯思考时间，不用任何工具`);
-  const [userName, setUserName] = useState<string>('曹彬');
+设定每日30-60分钟的纯思考时间，不用任何工具
+
+最后一点个人感受
+
+写到这里，我突然有点感慨。
+我们这代人正在经历从「使用工具」到「拥有伙伴」的转变。
+工具冷冰冰的，完成任务就走。伙伴有温度，懂你，甚至……会有小脾气。
+Clawra 为什么火？不仅仅是因为技术，更是因为「她」有「人设」，有「故事」，有「温度」。
+未来的 AI 产品，技术是基础，但「人性」才是决胜的关键。
+就像你交朋友，不会因为对方「功能强大」而喜欢 TA，而是因为 TA 懂你、关心你，让你感到温暖。
+AI 正在从工具变成伙伴，而我们，正在学习如何与这些数字生命相处。
+这很奇妙，也有点可怕。但无论如何，我们已经回不去了。
+胡思乱想，与你分享。如果这篇文章让你也有所触动，欢迎聊聊你的看法。`);
+  const [userName, setUserName] = useState<string>('@曹彬AI');
   const [email, setEmail] = useState<string>('cobencao@outlook.com');
   const [fontFamily, setFontFamily] = useState<string>('sans-serif');
   
@@ -39,7 +51,9 @@ const Home: React.FC = () => {
 
   // Split text into blocks for measurement
   const blocks = useMemo(() => {
-    return text.split(/\n\n+/).filter(b => b.trim().length > 0);
+    // Split by newlines to allow finer granularity in pagination
+    // This allows lists and short paragraphs to be packed more efficiently
+    return text.split(/\n+/).filter(b => b.trim().length > 0);
   }, [text]);
 
   // Measure and paginate
@@ -63,7 +77,8 @@ const Home: React.FC = () => {
       const height = element.offsetHeight + 40; // Add 40px buffer for margins
       
       if (currentHeight + height > MAX_CONTENT_HEIGHT && currentPageBlocks.length > 0) {
-        newPages.push(currentPageBlocks.join('\n\n'));
+        // Join with double newline to preserve paragraph separation
+        newPages.push(currentPageBlocks.join('\n\n')); 
         currentPageBlocks = [];
         currentHeight = 0;
       }
@@ -114,10 +129,15 @@ const Home: React.FC = () => {
           y: 0,
           onclone: (doc) => {
             // Force font loading in cloned document
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;700&display=swap';
-            doc.head.appendChild(link);
+            const link1 = document.createElement('link');
+            link1.rel = 'stylesheet';
+            link1.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;700&display=swap';
+            doc.head.appendChild(link1);
+
+            const link2 = document.createElement('link');
+            link2.rel = 'stylesheet';
+            link2.href = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-web@latest/style.css';
+            doc.head.appendChild(link2);
           }
         });
 
@@ -165,7 +185,25 @@ const Home: React.FC = () => {
                 p: ({node, ...props}) => <p style={{ ...(markdownComponentsStyle.p as React.CSSProperties), fontFamily: fontFamily }} {...props} />,
                 ul: ({node, ...props}) => <ul style={{ ...(markdownComponentsStyle.ul as React.CSSProperties), fontFamily: fontFamily }} {...props} />,
                 ol: ({node, ...props}) => <ol style={{ ...(markdownComponentsStyle.ol as React.CSSProperties), fontFamily: fontFamily }} {...props} />,
-                li: ({node, ...props}) => <li style={{ ...(markdownComponentsStyle.li as React.CSSProperties), fontFamily: fontFamily }} {...props} />,
+                li: ({node, ...props}) => (
+                  <li 
+                    style={{ 
+                      ...(markdownComponentsStyle.li as React.CSSProperties), 
+                      fontFamily: fontFamily,
+                      display: 'flex',
+                      alignItems: 'baseline'
+                    }} 
+                    {...props}
+                  >
+                    <span style={{ 
+                      marginRight: '0.4em', 
+                      flexShrink: 0, 
+                      fontWeight: 'bold',
+                      fontFamily: 'sans-serif'
+                    }}>•</span>
+                    <span className="compact-li-content" style={{ flex: 1, display: 'block', marginBottom: 0 }}>{props.children}</span>
+                  </li>
+                ),
                 blockquote: ({node, ...props}) => (
                   <blockquote 
                     style={{ 
@@ -206,11 +244,11 @@ const Home: React.FC = () => {
 
       {/* Right Side: Preview Area */}
       <div className="flex-1 bg-gray-200 relative overflow-auto p-8">
-        <div className="flex flex-col items-center gap-8">
+        <div className="flex flex-row items-start gap-4 overflow-x-auto pb-8 snap-x snap-mandatory">
           {pages.map((pageText, index) => (
-            <div key={index} className="relative shadow-2xl">
+            <div key={index} className="relative shadow-2xl flex-shrink-0 snap-center">
               {/* Scale container */}
-              <div className="transform scale-[0.3] md:scale-[0.4] lg:scale-[0.5] origin-top">
+              <div className="transform scale-[0.3] md:scale-[0.4] lg:scale-[0.5] origin-top-left">
                 <QuoteCard
                   text={pageText}
                   userName={userName}
@@ -220,28 +258,14 @@ const Home: React.FC = () => {
               </div>
               {/* Placeholder to occupy space because of scale */}
               <div 
-                className="pointer-events-none"
-                style={{ 
-                  width: 'calc(1242px * 0.3)', 
-                  height: 'calc(1660px * 0.3)',
-                  '@media (min-width: 768px)': {
-                    width: 'calc(1242px * 0.4)',
-                    height: 'calc(1660px * 0.4)',
-                  },
-                  '@media (min-width: 1024px)': {
-                    width: 'calc(1242px * 0.5)',
-                    height: 'calc(1660px * 0.5)',
-                  }
-                } as any}
+                className="pointer-events-none w-[calc(1242px*0.3)] h-[calc(1660px*0.3)] md:w-[calc(1242px*0.4)] md:h-[calc(1660px*0.4)] lg:w-[calc(1242px*0.5)] lg:h-[calc(1660px*0.5)]"
+                style={{ marginBottom: '-60%', marginRight: '-50%' }}
               ></div>
               <div className="absolute top-4 left-4 bg-black/50 text-white px-3 py-1 rounded-full text-xs">
                 {index + 1} / {pages.length}
               </div>
             </div>
           ))}
-          
-          {/* Add some bottom padding for scrolling */}
-          <div className="h-20"></div>
         </div>
         
         {/* Mobile View instruction */}

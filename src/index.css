@@ -12,3 +12,14 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Fix for list item marker alignment */
+li::marker {
+  line-height: 1;
+}
+
+/* Force remove paragraph margins inside compact list items */
+.compact-li-content p {
+  margin-bottom: 0 !important;
+  margin-top: 0 !important;
+}
